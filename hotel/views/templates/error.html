@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+{% block title %}Ошибка{% endblock %}
+{% block body %}
+<div class="overlay">
+  <div class="modal">
+    <div class="modal-head"><span>Ошибка входа</span></div>
+    <div class="modal-body">
+      <div class="msg error">⚠ {{ текст }}</div>
+      <p>Проверьте логин (e-mail) и пароль и повторите попытку.</p>
+      <div style="text-align:right">
+        <a class="btn btn-primary" href="{{ url_for('вход', error=текст) }}">Повторить</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

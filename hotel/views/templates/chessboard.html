@@ -1,0 +1,89 @@
+{% extends "layout.html" %}
+{% block head %}<meta http-equiv="refresh" content="30">{% endblock %}
+{% block body %}
+<div class="page">
+  <form class="side panel" method="get" action="{{ url_for('шахматка') }}">
+    <div class="panel-title">Фильтры и отображение</div>
+    <label for="category">Категория номеров</label>
+    <select id="category" name="category" onchange="this.form.submit()">
+      {% for к, т in фильтры.items() %}<option value="{{ к }}" {{ 'selected' if к == фильтр }}>{{ т }}</option>{% endfor %}
+    </select>
+    <div class="panel-title" style="margin-top:14px">Подсветка ячеек</div>
+    <div class="radio">
+      {% for к, т in режимы.items() %}
+      <label><input type="radio" name="mode" value="{{ к }}" {{ 'checked' if к == режим }} onchange="this.form.submit()"> {{ т }}</label>
+      {% endfor %}
+    </div>
+    <div class="panel-title" style="margin-top:14px">Обозначения</div>
+    <div style="font-size:12px;line-height:2">
+      <span class="cell st-Оплачена">Оплачена</span>
+      <span class="cell st-Заезд">Заезд</span>
+      <span class="cleaning">Требует уборки</span>
+    </div>
+  </form>
+
+  <div class="main">
+    <div class="panel">
+      <div class="toolbar">
+        <h1 style="margin:0">Интерактивная шахматка (16–22 ноября 2026)</h1>
+        <span class="spacer"></span>
+        <a class="btn" href="{{ url_for('шахматка', category=фильтр, mode=режим) }}">Обновить</a>
+      </div>
+      <table class="grid">
+        <tr><th class="room">Номер</th>{% for д, н in дни %}<th>{{ д }}<br><small>{{ н }}</small></th>{% endfor %}</tr>
+        {% for с in строки %}
+        <tr>
+          <td class="room {{ 'problem' if с.проблема }}" title="{{ с.номер.статусУборки }}">
+            {{ с.номер.номерКомнаты }}<small>{{ с.номер.статус }}</small></td>
+          {% for я in с.ячейки %}
+            {% if я.тип == 'бронь' %}
+            <td colspan="{{ я.колонок }}"><a class="cell st-{{ я.бронь.статусБрони }}" href="{{ url_for('детали', booking_id=я.бронь.идБрони) }}">
+              {{ я.бронь.гость }}</a></td>
+            {% elif я.тип == 'уборка' %}
+            <td><span class="cleaning">{{ я.текст }}</span></td>
+            {% else %}<td></td>{% endif %}
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </table>
+    </div>
+    <div class="cards">
+      <div class="card"><div class="label">Текущая загрузка (Occ)</div><div class="value">{{ показатели.загрузка }}</div><div class="hint">по номерному фонду</div></div>
+      <div class="card"><div class="label">Средний тариф (ADR)</div><div class="value">{{ показатели.adr }}</div><div class="hint">по активным броням</div></div>
+      <div class="card"><div class="label">Заездов сегодня</div><div class="value">{{ показатели.заезды }}</div><div class="hint">гостей</div></div>
+      <div class="card"><div class="label">Требуют уборки</div><div class="value">{{ показатели.уборка }}</div><div class="hint bad">номера выделены оранжевым</div></div>
+    </div>
+  </div>
+</div>
+
+{% if модальное %}
+{% set б = модальное.бронь %}
+<div class="overlay">
+  <div class="modal">
+    {% if б %}
+    <div class="modal-head"><span>Бронирование №{{ б.идБрони }} — {{ б.гость }}</span>
+      <a href="{{ url_for('шахматка') }}">✕</a></div>
+    <div class="modal-body">
+      {% if модальное.сообщение %}<div class="msg {{ 'error' if модальное.ошибка else 'success' }}">{{ модальное.сообщение }}</div>{% endif %}
+      <div class="row"><b>Даты проживания:</b><span>{{ дата(б.датаЗаезда) }} – {{ дата(б.датаВыезда) }}</span></div>
+      <div class="row"><b>Забронирован номер:</b><span>{{ б.номер.номерКомнаты }} (этаж {{ б.номер.этаж }})</span></div>
+      <div class="row"><b>Статус брони:</b><span>{{ б.статусБрони }}</span></div>
+      <div class="row"><b>Статус оплаты:</b><span class="pill">{{ б.платеж.статусОплаты if б.платеж else 'Не оплачено' }}</span></div>
+      <div class="row"><b>Готовность номера:</b><span>{{ б.номер.статусУборки }}</span></div>
+      <label>Особые пожелания гостя:</label>
+      <textarea rows="2">— Ранний заезд в 12:00</textarea>
+      <div class="actions">
+        <form method="post" action="{{ url_for('действиеСБронью', booking_id=б.идБрони, action='checkin') }}"><button class="btn btn-green btn-block" style="margin:0">Подтвердить заезд</button></form>
+        <form method="post" action="{{ url_for('действиеСБронью', booking_id=б.идБрони, action='cleaning') }}"><button class="btn btn-orange btn-block" style="margin:0">Приоритетная уборка</button></form>
+        <form method="post" action="{{ url_for('действиеСБронью', booking_id=б.идБрони, action='cancel') }}" onsubmit="return confirm('Отменить бронь №{{ б.идБрони }}?')"><button class="btn btn-red btn-block" style="margin:0">Отменить бронь</button></form>
+      </div>
+      <a class="btn btn-block" style="text-align:center" href="{{ url_for('шахматка') }}">Закрыть окно</a>
+    </div>
+    {% else %}
+    <div class="modal-head"><span>Бронирование не найдено</span><a href="{{ url_for('шахматка') }}">✕</a></div>
+    <div class="modal-body">{{ модальное.сообщение }}</div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

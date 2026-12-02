@@ -1,0 +1,43 @@
+{% extends "layout.html" %}
+{% block body %}
+<div class="page">
+  <form class="side panel" method="post" action="{{ url_for('отчеты') }}">
+    <div class="panel-title">Фильтры и отображение</div>
+    <label for="period">Период анализа</label>
+    <select id="period" name="period">
+      {% for п in периоды %}<option {{ 'selected' if п == период }}>{{ п }}</option>{% endfor %}
+    </select>
+    <label for="channels">Каналы продаж</label>
+    <select id="channels" name="channels"><option>Все каналы</option></select>
+    <button class="btn btn-primary btn-block" type="submit">Сформировать отчёт</button>
+    <div class="panel-title" style="margin-top:16px">Экспорт</div>
+    <a class="btn" href="{{ url_for('экспорт', format='csv') }}">CSV</a>
+    <a class="btn" href="{{ url_for('экспорт', format='json') }}">JSON</a>
+  </form>
+
+  <div class="main">
+    <div class="cards">
+      <div class="card"><div class="label">Новых броней</div><div class="value">{{ броней }}</div><div class="hint">{{ изменение }} к периоду «{{ прошлый }}»</div></div>
+      <div class="card"><div class="label">Выручка за период</div><div class="value">{{ выручка }}</div><div class="hint">отчёт {{ отчет.идОтчета }}</div></div>
+      <div class="card"><div class="label">Доля прямых продаж</div><div class="value">44 %</div><div class="hint">сайт и ресепшен</div></div>
+      <div class="card"><div class="label">Ср. окно бронирования</div><div class="value">{{ окно }} дн.</div><div class="hint">до даты заезда</div></div>
+    </div>
+    <div class="panel">
+      <h2>Динамика поступления бронирований ({{ период }})</h2>
+      <div class="chart">
+        {% for с in столбцы %}<div class="bar">{{ с.значение }}<div style="height: {{ с.высота }}%"></div></div>{% endfor %}
+      </div>
+      <div class="bar-labels">{% for с in столбцы %}<span>{{ с.подпись }}</span>{% endfor %}</div>
+    </div>
+    <div class="panel">
+      <table>
+        <tr><th>Канал продаж</th><th>Кол-во броней</th><th>Доход</th><th>Динамика (м/м)</th></tr>
+        {% for к in каналы %}
+        <tr><td>{{ к.канал }}</td><td>{{ к.брони }}</td><td>{{ к.доход }}</td>
+          <td class="{{ 'bad' if '−' in к.динамика else 'ok' }}">{{ к.динамика }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Интеллектуальная система управления отелем{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+{% if вкладка %}
+<div class="topbar">
+  <span class="brand">🏨 Интеллектуальная система управления отелем</span>
+  <span class="spacer"></span>
+  <span class="status"><span class="dot">●</span> Подключено &nbsp;|&nbsp; Обновлено: {{ обновлено }}</span>
+  {% if пользователь %}<span class="user">{{ пользователь.имя }} · {{ роль }}</span>{% endif %}
+  <a class="btn" href="{{ url_for('выход') }}">Выход</a>
+</div>
+<nav class="tabs">
+  <a href="{{ url_for('шахматка') }}" class="{{ 'active' if вкладка == 'chessboard' }}">Шахматка номерного фонда</a>
+  <a href="{{ url_for('тарифы') }}" class="{{ 'active' if вкладка == 'pricing' }}">Планирование тарифов</a>
+  <a href="{{ url_for('отчеты') }}" class="{{ 'active' if вкладка == 'reports' }}">Аналитика и отчётность</a>
+  <a href="{{ url_for('алгоритмы') }}" class="{{ 'active' if вкладка == 'algorithms' }}">Выбор алгоритмов</a>
+</nav>
+{% endif %}
+{% block body %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,65 @@
+{% extends "layout.html" %}
+{% block title %}Grand Hotel — бронирование номера{% endblock %}
+{% block body %}
+<div class="topbar">
+  <span class="brand">🏨 Grand Hotel — бронирование номеров</span>
+  <span class="spacer"></span>
+  {% if пользователь %}<span class="user">{{ пользователь.имя }} · посетитель гостиницы</span>{% endif %}
+  <a class="btn" href="{{ url_for('выход') }}">Выход</a>
+</div>
+<div class="page">
+  <form class="side panel" method="post" action="{{ url_for('бронирование') }}">
+    <div class="panel-title">Параметры проживания</div>
+    <label for="checkin">Дата заезда</label>
+    <input id="checkin" type="date" name="checkin" value="{{ поиск.заезд }}">
+    <label for="checkout">Дата выезда</label>
+    <input id="checkout" type="date" name="checkout" value="{{ поиск.выезд }}">
+    <label for="guests">Количество гостей</label>
+    <select id="guests" name="guests">{% for n in ['1','2','3'] %}<option {{ 'selected' if n == поиск.гостей }}>{{ n }}</option>{% endfor %}</select>
+    <label for="category">Категория номера</label>
+    <select id="category" name="category">
+      <option value="">Любая</option>
+      {% for к in категории %}<option value="{{ к.идКатегории }}" {{ 'selected' if к.идКатегории == поиск.категория }}>{{ к.название }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-primary btn-block" type="submit">Найти номера</button>
+  </form>
+
+  <div class="main">
+    {% if ошибка %}<div class="msg error">⚠ {{ ошибка }}</div>{% endif %}
+    {% if ваучер %}
+    <div class="voucher">
+      <h1>✅ Бронирование №{{ ваучер.ид }} подтверждено</h1>
+      <div class="row"><b>Гость:</b><span>{{ ваучер.гость }}</span></div>
+      <div class="row"><b>Номер:</b><span>{{ ваучер.номер }}</span></div>
+      <div class="row"><b>Даты проживания:</b><span>{{ ваучер.даты }}</span></div>
+      <div class="row"><b>Оплачено:</b><span>{{ ваучер.сумма }} (платёж {{ ваучер.платеж }})</span></div>
+      <p style="color:#6b7280">Ваучер отправлен на e-mail. Покажите его на стойке регистрации при заезде.</p>
+      <a class="btn btn-primary" href="{{ url_for('бронирование') }}">Новый поиск</a>
+    </div>
+    {% elif варианты %}
+    <form class="panel" method="post" action="{{ url_for('оплата') }}">
+      <h2>Доступные номера ({{ ночей }} ноч.)</h2>
+      <table>
+        <tr><th></th><th>Номер</th><th>Категория</th><th>Описание и услуги</th><th>Цена за ночь</th><th>Итого</th></tr>
+        {% for в in варианты %}
+        <tr><td><input type="radio" name="room" value="{{ в.ид }}" style="width:auto" {{ 'checked' if loop.first }}></td>
+          <td>{{ в.номер }} ({{ в.этаж }} этаж)</td><td>{{ в.категория }}</td>
+          <td>{{ в.описание }}, завтрак, Wi-Fi</td><td>{{ в.цена }}</td><td><b>{{ в.итого }}</b></td></tr>
+        {% endfor %}
+      </table>
+      <h2 style="margin-top:16px">Данные гостя и оплата</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <div><label>ФИО</label><input name="name" placeholder="Иванов Иван"></div>
+        <div><label>E-mail</label><input name="email" placeholder="guest@mail.ru"></div>
+        <div><label>Телефон</label><input name="phone" placeholder="+375 29 000-00-00"></div>
+      </div>
+      <p style="color:#6b7280;font-size:12px">Оплата проходит через встроенный платёжный шлюз (в учебной версии — имитация).</p>
+      <button class="btn btn-green" type="submit">Оплатить и забронировать</button>
+    </form>
+    {% else %}
+    <div class="panel"><h2>Поиск свободных номеров</h2>
+      <p style="color:#6b7280">Укажите даты проживания, количество гостей и категорию номера и нажмите «Найти номера».</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

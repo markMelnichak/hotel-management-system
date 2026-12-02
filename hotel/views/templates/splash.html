@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+{% block title %}Grand Hotel — загрузка{% endblock %}
+{% block body %}
+<div class="center">
+  <div class="login">
+    <div class="logo">🏨 GRAND HOTEL</div>
+    <div class="sub">Электронная система управления и бронирования</div>
+    <div id="stage" style="text-align:center">{{ этапы[0] }}…</div>
+    <div class="progress"><div id="bar"></div></div>
+  </div>
+</div>
+<script>
+  // do / загрузка компонентов интерфейса, проверка подключения к БД и шлюзам
+  const stages = {{ этапы|tojson }};
+  let i = 0;
+  const timer = setInterval(() => {
+    i += 1;
+    document.getElementById("bar").style.width = (i / stages.length * 100) + "%";
+    if (i < stages.length) { document.getElementById("stage").textContent = stages[i] + "…"; }
+    else { clearInterval(timer); window.location = "{{ url_for('вход') }}"; }  // «компоненты загружены»
+  }, 600);
+</script>
+{% endblock %}

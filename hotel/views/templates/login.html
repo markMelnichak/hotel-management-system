@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block title %}Grand Hotel — вход в систему{% endblock %}
+{% block body %}
+<div class="center">
+  <form class="login" method="post" action="{{ url_for('вход') }}">
+    <div class="logo">🏨 GRAND HOTEL</div>
+    <div class="sub">Электронная система управления</div>
+    {% if ошибка %}<div class="msg error">⚠ Ошибка: {{ ошибка }}</div>{% endif %}
+    <label for="login">Логин / Email</label>
+    <input id="login" name="login" placeholder="admin@hotel.com" autofocus>
+    <label for="password">Пароль</label>
+    <input id="password" name="password" type="password" placeholder="Пароль">
+    <label for="role">Роль / Должность</label>
+    <select id="role" name="role">
+      {% for р in роли %}<option>{{ р }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-primary btn-block" type="submit">Войти в систему</button>
+    <p style="text-align:center;margin:14px 0 0"><a href="#" onclick="alert('Обратитесь к администратору системы для сброса пароля'); return false;">Забыли пароль?</a></p>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "layout.html" %}
+{% block title %}Завершение работы{% endblock %}
+{% block body %}
+<div class="center">
+  <div class="login" style="text-align:center">
+    <div class="logo">🏨 GRAND HOTEL</div>
+    <p>{% if имя %}{{ имя }}, сеанс завершён.{% else %}Сеанс завершён.{% endif %}</p>
+    <p class="sub">Сессия закрыта, очереди команд сброшены.</p>
+    <a class="btn btn-primary" href="{{ url_for('вход') }}">Войти снова</a>
+    <form method="post" action="{{ url_for('завершение') }}" style="display:inline"
+          onsubmit="setTimeout(() => document.body.innerHTML = '<div class=center><h1>Приложение закрыто</h1></div>', 100);">
+      <button class="btn" type="submit">Закрыть приложение</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
