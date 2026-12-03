@@ -27,16 +27,26 @@ class ТестПереходов(unittest.TestCase):
     def test_главное_меню_доступно_после_входа(self):
         self.assertEqual(self.клиент.get("/chessboard").status_code, 302)  # без входа — на авторизацию
         self.assertIn("/chessboard", self.войти().location)
-        for адрес in ("/chessboard", "/pricing", "/reports", "/algorithms", "/chessboard/booking/10245"):
+        for адрес in ("/chessboard", "/chessboard?week=1&mode=arrivals", "/pricing", "/pricing/export",
+                      "/reports", "/reports/export?format=json", "/algorithms",
+                      "/algorithms?category=cleaning&details=route", "/chessboard/booking/10245"):
             self.assertEqual(self.клиент.get(адрес).status_code, 200, адрес)
 
     def test_посетитель_попадает_в_окно_бронирования(self):
         self.assertIn("/booking", self.войти("Посетитель гостиницы", "guest@mail.ru").location)
         self.клиент.post("/booking", data={"checkin": "2026-11-18", "checkout": "2026-11-20",
                                            "guests": "2", "category": ""})
-        ответ = self.клиент.post("/booking/pay", data={"room": "N103", "name": "Иванов Иван",
+        ответ = self.клиент.post("/booking/pay", data={"room": "N302", "name": "Иванов Иван",
                                                        "email": "i@mail.ru", "phone": ""})
         self.assertIn("подтверждено", ответ.data.decode())
+
+    def test_алгоритмы_переключают_стратегию(self):
+        self.войти()
+        self.клиент.post("/algorithms/action", data={"id": "stat", "action": "activate"})
+        self.assertIn("Стандартная", self.клиент.get("/pricing").data.decode())
+        self.клиент.post("/algorithms/action", data={"id": "compset", "action": "finish_test"})
+        ответ = self.клиент.get("/algorithms").data.decode()
+        self.assertIn("A/B тест", ответ)
 
     def test_выход(self):
         self.войти()

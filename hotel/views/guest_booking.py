@@ -1,9 +1,10 @@
 """«UI» Окно бронирования для посетителя гостиницы (сценарий «поиск и бронирование»)."""
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 from typing import List, Optional
 
+from ..infrastructure.demo_data import СЕГОДНЯ
 from ..model import Бронирование, Номер
 from .base import БазовоеПредставление, деньги, дата
 from .interfaces import IПредставлениеБронирования
@@ -21,7 +22,8 @@ class ПредставлениеБронирования(БазовоеПред�
     def __init__(self, контроллер) -> None:
         super().__init__(контроллер)
         self.категории: list = []          # задаёт КонфигураторСистемы
-        self._поиск = {"заезд": "2026-11-18", "выезд": "2026-11-20", "гостей": "2", "категория": ""}
+        завтра, выезд = СЕГОДНЯ + timedelta(days=1), СЕГОДНЯ + timedelta(days=3)
+        self._поиск = {"заезд": завтра.isoformat(), "выезд": выезд.isoformat(), "гостей": "2", "категория": ""}
         self._найденные: List[Номер] = []
         self._ошибка = ""
 

@@ -15,7 +15,7 @@ h2 { font-size: 15px; margin: 0 0 10px; }
 .tabs a { padding: 9px 18px; border-radius: 4px; color: #374151; }
 .tabs a.active { background: #1f6fd1; color: #fff; }
 .page { display: flex; gap: 16px; padding: 18px 24px; align-items: flex-start; }
-.side { width: 240px; flex: none; }
+.side { width: 260px; flex: none; }
 .main { flex: 1; min-width: 0; }
 
 /* панели, карточки */
@@ -55,7 +55,7 @@ td { padding: 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
 .cell { display: block; border-radius: 4px; padding: 6px 4px; color: #1f2937; }
 .st-Оплачена { background: #dbeafe; }
 .st-Создана { background: #e5e7eb; }
-.st-Заезд { background: #dcfce7; }
+.st-Заезд { background: #dbeafe; }
 .cleaning { background: #fde68a; border-radius: 4px; padding: 6px 4px; display: block; }
 .old { text-decoration: line-through; color: #9ca3af; font-size: 11px; display: block; }
 .price { font-weight: 700; color: #1f6fd1; }
@@ -79,7 +79,7 @@ td { padding: 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
 .hbar div { background: #1f6fd1; height: 100%; border-radius: 3px; color: #fff; font-size: 11px; padding-left: 6px; line-height: 18px; }
 
 /* алгоритмы */
-.algos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+.algos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
 .algo { background: #fff; border: 1px solid #e5e7eb; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
 .algo.active { border: 2px solid #1f6fd1; }
 .badge { font-size: 10px; padding: 2px 8px; border-radius: 8px; background: #e5e7eb; float: right; }
@@ -104,3 +104,37 @@ td { padding: 8px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
 .pill { background: #2e9e5b; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 9px; }
 .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 .voucher { border: 2px dashed #2e9e5b; border-radius: 8px; padding: 18px; background: #f0fdf4; }
+
+/* шахматка по макету */
+.st-arrival { background: #dcfce7; color: #166534; font-weight: 600; }
+.st-checkout { background: #fee2e2; color: #b91c1c; }
+.st-dim { background: #f1f5f9; color: #94a3b8; }
+.grid th.today { background: #dbeafe; color: #1f6fd1; }
+.cleaning { background: #ffedd5; color: #c2410c; }
+.mode-bookings { color: #1f6fd1 !important; }
+.mode-cleaning { color: #c2410c !important; }
+.mode-arrivals { color: #15803d !important; }
+.value small { font-size: 13px; font-weight: 400; color: #6b7280; }
+.btn-grey { background: #9ca3af; border-color: #9ca3af; color: #fff; }
+/* алгоритмы, compset */
+.badge.test { background: #ffedd5; color: #c2410c; }
+.badge.main { background: #dcfce7; color: #15803d; }
+.metrics { display: grid; grid-template-columns: 1fr 1fr; background: #f8fafc; border-radius: 6px; padding: 10px 12px; }
+.metrics .k { font-size: 11px; color: #6b7280; text-transform: uppercase; }
+.metrics .v { font-size: 16px; font-weight: 600; }
+.algo-type { font-size: 12px; color: #6b7280; margin-top: -6px; }
+.btn-outline { background: #fff; border: 1px solid #1f6fd1; color: #1f6fd1; }
+.btn-outline-red { background: #fff; border: 1px solid #d64545; color: #d64545; }
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: auto; }
+.btn-row form { margin: 0; } .btn-row .btn { width: 100%; text-align: center; }
+.hbar.base div { background: #9ca3af; } .hbar.mid div { background: #f59e0b; } .hbar.top div { background: #22c55e; }
+.compset td { border: none; padding: 5px 8px; }
+.compset .cbar { background: #eef2f7; border-radius: 4px; height: 14px; }
+.compset .cbar div { background: #9ca3af; height: 100%; border-radius: 4px; }
+.compset .our .cbar div { background: #1f6fd1; }
+.legend { font-size: 12px; color: #6b7280; float: right; }
+.legend i { display: inline-block; width: 10px; height: 10px; margin: 0 4px 0 12px; border-radius: 2px; }
+.chart .stack { width: 60%; display: flex; flex-direction: column; justify-content: flex-end; }
+.chart .stack .ota { background: #93c5fd; } .chart .stack .direct { background: #1f6fd1; }
+.dyn { font-size: 11px; padding: 2px 6px; border-radius: 8px; }
+.dyn.up { background: #dcfce7; color: #15803d; } .dyn.down { background: #fee2e2; color: #b91c1c; }

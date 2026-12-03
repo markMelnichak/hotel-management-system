@@ -92,7 +92,8 @@ class ВебИнтерфейс:
         @персонал
         def шахматка():
             окно = self._окно("шахматка")
-            окно.установитьФильтр(request.args.get("category", ""), request.args.get("mode", "all"))
+            окно.установитьФильтр(request.args.get("category", ""), request.args.get("mode", "all"),
+                                  request.args.get("week", "0"))
             return окно.отобразить()
 
         @app.get("/chessboard/booking/<booking_id>")
@@ -123,6 +124,13 @@ class ВебИнтерфейс:
                 return redirect(url_for("тарифы"))
             return окно.отобразить()
 
+        @app.get("/pricing/export")
+        @персонал
+        def экспортМатрицы():
+            содержимое = self._окно("ценообразование").экспортироватьМатрицу()
+            return Response(содержимое, mimetype="text/csv",
+                            headers={"Content-Disposition": "attachment; filename=price_matrix.csv"})
+
         @app.post("/pricing/ota")
         @персонал
         def выгрузкаOTA():
@@ -152,13 +160,23 @@ class ВебИнтерфейс:
         @app.get("/algorithms")
         @персонал
         def алгоритмы():
-            return self._окно("алгоритмы").отобразить()
+            окно = self._окно("алгоритмы")
+            окно.выбратьКатегорию(request.args.get("category", ""))
+            return окно.отобразить(request.args.get("details"))
 
-        @app.post("/algorithms/activate")
+        @app.post("/algorithms/action")
         @персонал
-        def активировать():
-            self._окно("алгоритмы").активировать(request.form.get("name", ""))
-            return redirect(url_for("алгоритмы"))
+        def действиеСАлгоритмом():
+            окно = self._окно("алгоритмы")
+            окно.выполнитьДействие(request.form.get("id", ""), request.form.get("action", ""))
+            return redirect(url_for("алгоритмы", category=окно.категория))
+
+        @app.post("/algorithms/settings")
+        @персонал
+        def настройкиАлгоритмов():
+            окно = self._окно("алгоритмы")
+            окно.применитьНастройки(request.form.get("mode", ""), request.form.get("priority", ""))
+            return redirect(url_for("алгоритмы", category=окно.категория))
 
         # ----- окно посетителя
         @app.route("/booking", methods=["GET", "POST"])

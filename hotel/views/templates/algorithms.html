@@ -1,42 +1,89 @@
 {% extends "layout.html" %}
 {% block body %}
 <div class="page">
-  <div class="side panel">
-    <div class="panel-title">Категории моделей</div>
-    <div class="radio">
-      <label><input type="radio" checked> Ценообразование</label>
-    </div>
-    <div class="panel-title" style="margin-top:14px">Активный алгоритм</div>
-    <p style="margin:0"><b>{{ активна }}</b></p>
+  <div class="side">
+    <form class="panel" method="get" action="{{ url_for('алгоритмы') }}">
+      <div class="panel-title">Категории моделей</div>
+      <div class="radio">
+        {% for к, т in категории.items() %}
+        <label><input type="radio" name="category" value="{{ к }}" {{ 'checked' if к == категория }} onchange="this.form.submit()"> {{ т }}</label>
+        {% endfor %}
+      </div>
+    </form>
+    <form class="panel" method="post" action="{{ url_for('настройкиАлгоритмов') }}">
+      <div class="panel-title">Режим управления</div>
+      <select name="mode">{% for р in режимы %}<option {{ 'selected' if р == режим }}>{{ р }}</option>{% endfor %}</select>
+      <label>Приоритет оптимизации:</label>
+      <select name="priority">{% for п in приоритеты %}<option {{ 'selected' if п == приоритет }}>{{ п }}</option>{% endfor %}</select>
+      <button class="btn btn-primary btn-block" type="submit">Применить настройки</button>
+    </form>
   </div>
+
   <div class="main">
     {% if сообщение %}<div class="msg success">{{ сообщение }}</div>{% endif %}
+    <div class="cards">
+      <div class="card"><div class="label">Активных алгоритмов</div><div class="value">{{ показатели.активных }} <small>модели</small></div><div class="hint" style="color:#6b7280">→ Работают штатно</div></div>
+      <div class="card"><div class="label">Среднее время отклика</div><div class="value">124 <small>мс</small></div><div class="hint">↑ Оптимизировано</div></div>
+      <div class="card"><div class="label">Точность прогноза (MAPE)</div><div class="value">{{ показатели.точность }} <small>%</small></div><div class="hint">основная модель ценообразования</div></div>
+      <div class="card"><div class="label">Алгоритмический uplift</div><div class="value">{{ показатели.uplift }} <small>%</small></div><div class="hint">Прирост выручки к базе</div></div>
+    </div>
+
     <div class="algos">
       {% for к in карточки %}
-      <div class="algo {{ 'active' if к.активна }}">
-        <div><b>{{ к.название }}</b><span class="badge {{ 'on' if к.активна }}">{{ 'АКТИВЕН' if к.активна else 'НЕАКТИВЕН' }}</span></div>
-        <div style="color:#6b7280;font-size:13px;min-height:36px">{{ к.описание }}</div>
-        <div class="row"><span>RevPAR (бэктест)</span><b>{{ к.revpar }}</b></div>
-        <div class="row"><span>Эффект к базовой</span><b>{{ к.эффект }}</b></div>
-        <form method="post" action="{{ url_for('активировать') }}">
-          <input type="hidden" name="name" value="{{ к.название }}">
-          <button class="btn {{ 'btn-primary' if not к.активна }} btn-block" {{ 'disabled' if к.активна }}>
-            {{ 'Используется' if к.активна else 'Активировать' }}</button>
-        </form>
+      {% set статус = к.отображаемый_статус %}
+      <div class="algo {{ 'active' if статус == 'АКТИВЕН (ОСНОВНОЙ)' }}">
+        <div><b>{{ к.название }}</b>
+          <span class="badge {{ 'main' if статус.startswith('АКТИВЕН') else ('test' if статус == 'ТЕСТИРОВАНИЕ' else '') }}">{{ 'ТЕСТИРОВАНИЕ (A/B)' if статус == 'ТЕСТИРОВАНИЕ' else статус }}</span></div>
+        <div class="algo-type">{{ к.тип }}</div>
+        <div style="font-size:13px;color:#374151;min-height:54px">{{ к.описание }}</div>
+        <div class="metrics">
+          {% for м, з in к.метрики %}<div><div class="k">{{ м }}</div><div class="v">{{ з }}</div></div>{% endfor %}
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-outline" href="{{ url_for('алгоритмы', category=категория, details=к.id) }}">{{ к.настройка }}</a>
+          <form method="post" action="{{ url_for('действиеСАлгоритмом') }}">
+            <input type="hidden" name="id" value="{{ к.id }}">
+            {% if статус.startswith('АКТИВЕН') %}
+            <input type="hidden" name="action" value="stop"><button class="btn btn-outline-red">Остановить</button>
+            {% elif статус == 'ТЕСТИРОВАНИЕ' %}
+            <input type="hidden" name="action" value="finish_test"><button class="btn btn-primary">Завершить A/B тест</button>
+            {% else %}
+            <input type="hidden" name="action" value="activate"><button class="btn btn-primary">Активировать</button>
+            {% endif %}
+          </form>
+        </div>
       </div>
       {% endfor %}
     </div>
+
     <div class="panel">
-      <h2>Сравнение эффективности алгоритмов (бэктестинг)</h2>
-      <p style="color:#6b7280;margin-top:0">Расчётный RevPAR для номера с базовой ценой 4 000 ₽ на пяти типовых днях с разной загрузкой.</p>
+      <h2>Сравнение эффективности алгоритмов (Бэктестинг)</h2>
+      <p style="color:#6b7280;margin-top:0">Симуляция расчётной выручки (RevPAR) алгоритмов ценообразования на исторических данных за прошлый месяц.</p>
       <table>
-        {% for к in карточки %}
-        <tr><td style="width:200px">{{ к.название }}</td>
-          <td><div class="hbar"><div style="width: {{ к.ширина }}%">{{ к.эффект }}</div></div></td>
-          <td style="width:110px;text-align:right"><b>{{ к.revpar }}</b></td></tr>
+        {% for б in бэктест %}
+        <tr><td style="width:200px">{{ б.название }}</td>
+          <td><div class="hbar {{ б.класс }}"><div style="width: {{ б.ширина }}%">{{ б.подпись }}</div></div></td>
+          <td style="width:110px;text-align:right"><b>{{ б.значение }}</b></td></tr>
         {% endfor %}
       </table>
     </div>
   </div>
 </div>
+
+{% if детали %}
+<div class="overlay">
+  <div class="modal">
+    <div class="modal-head"><span>{{ детали.настройка }} — {{ детали.название }}</span>
+      <a href="{{ url_for('алгоритмы', category=категория) }}">✕</a></div>
+    <div class="modal-body">
+      <div class="row"><b>Тип модели:</b><span>{{ детали.тип }}</span></div>
+      <div class="row"><b>Статус:</b><span>{{ детали.отображаемый_статус }}</span></div>
+      {% for м, з in детали.метрики %}<div class="row"><b>{{ м }}:</b><span>{{ з }}</span></div>{% endfor %}
+      {% for м, з in детали.детали %}<div class="row"><b>{{ м }}:</b><span>{{ з }}</span></div>{% endfor %}
+      {% if детали.стратегия %}<div class="row"><b>Стратегия расчёта цены:</b><span>{{ детали.стратегия }}</span></div>{% endif %}
+      <a class="btn btn-block btn-grey" style="text-align:center" href="{{ url_for('алгоритмы', category=категория) }}">Закрыть окно</a>
+    </div>
+  </div>
+</div>
+{% endif %}
 {% endblock %}

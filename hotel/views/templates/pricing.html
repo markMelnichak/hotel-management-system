@@ -3,18 +3,17 @@
 <div class="page">
   <form class="side panel" method="post" action="{{ url_for('тарифы') }}">
     <div class="panel-title">Настройки алгоритма</div>
-    <label for="strategy">Текущая стратегия</label>
+    <label for="strategy">Текущая стратегия:</label>
     <select id="strategy" name="strategy">
       {% for с in стратегии %}<option {{ 'selected' if с == текущая }}>{{ с }}</option>{% endfor %}
     </select>
-    <label for="horizon">Горизонт прогноза</label>
+    <label for="horizon">Горизонт прогноза:</label>
     <select id="horizon" name="horizon">
-      <option value="7" {{ 'selected' if параметры.горизонт == '7' }}>Ближайшие 7 дней</option>
-      <option value="14" {{ 'selected' if параметры.горизонт == '14' }}>Ближайшие 14 дней</option>
+      {% for к, т in горизонты.items() %}<option value="{{ к }}" {{ 'selected' if параметры.горизонт == к }}>{{ т }}</option>{% endfor %}
     </select>
-    <label for="modifier">Базовый модификатор (%)</label>
+    <label for="modifier">Базовый модификатор (%):</label>
     <input id="modifier" name="modifier" value="{{ '%g' % параметры.модификатор }}">
-    <label for="channel">Канал применения</label>
+    <label for="channel">Канал применения:</label>
     <select id="channel" name="channel">
       {% for к in каналы %}<option {{ 'selected' if к == параметры.канал }}>{{ к }}</option>{% endfor %}
     </select>
@@ -24,27 +23,39 @@
   <div class="main">
     {% if сообщение %}<div class="msg success">{{ сообщение }}</div>{% endif %}
     <div class="cards">
-      <div class="card"><div class="label">Прогноз загрузки ({{ параметры.горизонт }} дн.)</div><div class="value">{{ показатели.загрузка }}</div><div class="hint">по историческому спросу</div></div>
-      <div class="card"><div class="label">Прогнозный ADR</div><div class="value">{{ показатели.adr }}</div><div class="hint">по стратегии «{{ текущая }}»</div></div>
-      <div class="card"><div class="label">Ожидаемая выручка</div><div class="value">{{ показатели.выручка }}</div><div class="hint">за горизонт прогноза</div></div>
-      <div class="card"><div class="label">Прогноз RevPAR</div><div class="value">{{ прогноз.revpar if прогноз else '—' }}</div><div class="hint">точность {{ прогноз.точность if прогноз else '—' }}, индекс цен {{ показатели.индекс }}</div></div>
+      <div class="card"><div class="label">Прогноз загрузки ({{ показатели.горизонт }} дн.)</div><div class="value">{{ показатели.загрузка }} <small>%</small></div><div class="hint">{{ показатели.загрузка_подсказка }}</div></div>
+      <div class="card"><div class="label">Прогнозный ADR</div><div class="value">{{ показатели.adr }}</div><div class="hint">{{ показатели.adr_подсказка }}</div></div>
+      <div class="card"><div class="label">Ожидаемая выручка</div><div class="value">{{ показатели.выручка }}</div><div class="hint">{% if прогноз %}RevPAR {{ прогноз.revpar }}, точность {{ прогноз.точность }}{% else %}за горизонт прогноза{% endif %}</div></div>
+      <div class="card"><div class="label">Индекс цен (ARI)</div><div class="value">{{ показатели.ari }}</div><div class="hint">{{ показатели.ari_подсказка }}</div></div>
     </div>
     <div class="panel">
       <div class="toolbar">
         <h2 style="margin:0">Расчётная матрица динамических цен</h2>
         <span class="spacer"></span>
-        <form method="post" action="{{ url_for('выгрузкаOTA') }}"><button class="btn btn-green">Применить и выгрузить в OTA</button></form>
+        <a class="btn" href="{{ url_for('экспортМатрицы') }}">Скачать CSV</a>
+        <form method="post" action="{{ url_for('выгрузкаOTA') }}" style="margin:0"><button class="btn btn-green">Применить и выгрузить в OTA</button></form>
       </div>
       <table>
-        <tr><th>Категория</th>{% for д, н in дни %}<th>{{ д }} ({{ н }})</th>{% endfor %}</tr>
+        <tr><th>Категория</th>{% for д in дни %}<th>{{ д }}</th>{% endfor %}</tr>
         {% for с in матрица %}
         <tr>
-          <td><b>{{ с.категория }}</b><br><small style="color:#6b7280">базовая {{ с.базовая }}</small></td>
+          <td><b>{{ с.категория }}</b><br><small style="color:#6b7280">Базовая: {{ с.базовая }}</small></td>
           {% for ц in с.цены %}
           <td>{% if ц.изменена %}<span class="old">{{ ц.базовая }}</span>{% endif %}
-            <span class="price {{ 'up' if ц.метка == 'Высокий спрос' }}">{{ ц.цена }}</span>
+            <span class="price {{ 'up' if ц.метка in ('Высокий спрос', 'Пик') }}">{{ ц.цена }}</span>
             {% if ц.метка %}<span class="tag {{ 'down' if ц.метка == 'Стимуляция' }}">{{ ц.метка }}</span>{% endif %}</td>
           {% endfor %}
+        </tr>
+        {% endfor %}
+      </table>
+
+      <h2 style="margin-top:18px">Анализ цен конкурентов (Compset) на {{ compset.заголовок }} — Категория «{{ compset.категория }}»</h2>
+      <table class="compset">
+        {% for к in compset.строки %}
+        <tr class="{{ 'our' if к.наш }}">
+          <td style="width:200px;font-size:13px">{{ к.имя }}</td>
+          <td><div class="cbar"><div style="width: {{ к.ширина }}%"></div></div></td>
+          <td style="width:90px;text-align:right" class="{{ 'price' if к.наш }}">{{ к.цена }}</td>
         </tr>
         {% endfor %}
       </table>
